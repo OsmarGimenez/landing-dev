@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, useSpring, useMotionValue, useTransform, useInView } from 'motion/react';
+import { acompanante } from './choreography';
 
 interface BaseProps {
   children: React.ReactNode;
@@ -42,28 +43,22 @@ export const Noise = () => (
 );
 
 // --- Reveal Text Component ---
+/**
+ * Texto que aparece al entrar en vista, como una unidad.
+ *
+ * Antes animaba palabra por palabra con 50 ms de retraso cada una. En un
+ * subtitulo de veinticinco palabras eso hacia que la ultima llegara 1,25 s
+ * despues de la primera: se leia como fila, no como ola, y obligaba a leer
+ * mientras el texto todavia se movia.
+ *
+ * Ahora entra entero. El escalonado se maneja un nivel mas arriba, en el
+ * grupo (ver components/choreography), donde si tiene jerarquia que expresar.
+ */
 export const RevealText = ({ text, className = "" }: { text: string, className?: string, key?: React.Key }) => {
-  const words = text.split(" ");
-  
   return (
-    <div className={`flex flex-wrap ${className}`}>
-      {words.map((word, i) => (
-        <motion.span
-          key={i}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{
-            duration: 0.5,
-            delay: i * 0.05,
-            ease: [0.2, 0.65, 0.3, 0.9]
-          }}
-          className="mr-[0.25em] inline-block"
-        >
-          {word}
-        </motion.span>
-      ))}
-    </div>
+    <motion.div variants={acompanante} className={`flex flex-wrap ${className}`}>
+      {text}
+    </motion.div>
   );
 };
 

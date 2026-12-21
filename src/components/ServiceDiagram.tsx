@@ -12,7 +12,8 @@
  * hero, fondo y «Sobre mí».
  */
 
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { useInView, useReducedMotion } from 'motion/react';
 
 export type ServiceDiagramKind =
   | 'landing'
@@ -164,15 +165,35 @@ type Props = {
   className?: string;
 };
 
-export const ServiceDiagram = ({kind, className = ''}: Props) => (
-  <svg
-    viewBox="0 0 200 200"
-    className={className}
-    fill="none"
-    stroke="currentColor"
-    vectorEffect="non-scaling-stroke"
-    aria-hidden="true"
-  >
-    {DIAGRAMS[kind]}
-  </svg>
-);
+/**
+ * El esquema se dibuja solo la primera vez que entra en vista.
+ *
+ * El trazo se anima con `stroke-dashoffset`, que es la unica forma de dibujar
+ * line-art y la unica excepcion a la regla de animar solo `transform` y
+ * `opacity`. Se justifica porque es pintura, no maquetado: no dispara layout
+ * ni mueve nada alrededor, asi que no toca el CLS. Y pasa una sola vez, sobre
+ * SVG chicos y solo cuando estan a la vista.
+ *
+ * Las masas rellenas no se dibujan —no tienen trazo que recorrer—, aparecen.
+ */
+export const ServiceDiagram = ({kind, className = ''}: Props) => {
+  const ref = useRef<SVGSVGElement>(null);
+  const enVista = useInView(ref, {once: true, margin: '-60px'});
+  const movimientoReducido = useReducedMotion();
+
+  const dibuja = enVista || movimientoReducido;
+
+  return (
+    <svg
+      ref={ref}
+      viewBox="0 0 200 200"
+      className={`diagrama ${dibuja ? 'diagrama--dibujado' : ''} ${className}`}
+      fill="none"
+      stroke="currentColor"
+      vectorEffect="non-scaling-stroke"
+      aria-hidden="true"
+    >
+      {DIAGRAMS[kind]}
+    </svg>
+  );
+};

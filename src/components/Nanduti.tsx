@@ -10,7 +10,8 @@
  * funciona igual en claro y en oscuro sin definir colores propios.
  */
 
-import type { CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 
 const TAU = Math.PI * 2;
 
@@ -128,25 +129,52 @@ export const NandutiSun = ({seed = 0, className = '', style}: SunProps) => {
  * el elemento que más delataba plantilla generada. De paso permitió sacar el
  * motor de animación y su JSON, que juntos pesaban 780 kB.
  */
-export const NandutiHero = ({className = ''}: {className?: string}) => (
-  <div className={`relative aspect-square ${className}`}>
-    <NandutiSun
-      seed={2}
-      className="nanduti-spin absolute inset-0 h-full w-full text-brand-primary opacity-70"
-      style={{animationDuration: '140s'}}
-    />
-    <NandutiSun
-      seed={1}
-      className="nanduti-spin nanduti-spin--reverse absolute inset-[14%] h-[72%] w-[72%] text-brand-secondary opacity-60"
-      style={{animationDuration: '95s'}}
-    />
-    <NandutiSun
-      seed={0}
-      className="nanduti-spin absolute inset-[30%] h-[40%] w-[40%] text-brand-primary opacity-90"
-      style={{animationDuration: '60s'}}
-    />
-  </div>
-);
+export const NandutiHero = ({className = ''}: {className?: string}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const movimientoReducido = useReducedMotion();
+
+  // El tejido acompaña al scroll: cada paño gira un poco distinto, así el
+  // conjunto se abre en vez de rotar como un bloque. Es `rotate`, o sea
+  // transform puro, y el giro lento en CSS de cada sol sigue corriendo
+  // debajo: las dos rotaciones se componen.
+  const {scrollYProgress} = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
+  });
+
+  const giroExterno = useTransform(scrollYProgress, [0, 1], [0, 34]);
+  const giroMedio = useTransform(scrollYProgress, [0, 1], [0, -26]);
+  const giroInterno = useTransform(scrollYProgress, [0, 1], [0, 48]);
+  const quieto = useTransform(scrollYProgress, () => 0);
+
+  const giro = (v: typeof giroExterno) => (movimientoReducido ? quieto : v);
+
+  return (
+    <div ref={ref} className={`relative aspect-square ${className}`}>
+      <motion.div className="absolute inset-0" style={{rotate: giro(giroExterno)}}>
+        <NandutiSun
+          seed={2}
+          className="nanduti-spin h-full w-full text-brand-primary opacity-70"
+          style={{animationDuration: '140s'}}
+        />
+      </motion.div>
+      <motion.div className="absolute inset-[14%]" style={{rotate: giro(giroMedio)}}>
+        <NandutiSun
+          seed={1}
+          className="nanduti-spin nanduti-spin--reverse h-full w-full text-brand-secondary opacity-60"
+          style={{animationDuration: '95s'}}
+        />
+      </motion.div>
+      <motion.div className="absolute inset-[30%]" style={{rotate: giro(giroInterno)}}>
+        <NandutiSun
+          seed={0}
+          className="nanduti-spin h-full w-full text-brand-primary opacity-90"
+          style={{animationDuration: '60s'}}
+        />
+      </motion.div>
+    </div>
+  );
+};
 
 /**
  * Trama de fondo: soles chicos repetidos, al modo del ñandutí cosido en paños.

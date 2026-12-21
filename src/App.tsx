@@ -1,4 +1,4 @@
-import { MotionConfig, motion, useScroll, useTransform } from 'motion/react';
+import { MotionConfig, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import React, { useState, useEffect, useRef } from 'react';
 import cvFile from './CV-Osmar-Gimenez.pdf';
 import { ICONS, SERVICES, PROCESS, WHY_ME, CONTACT_INFO, WHATSAPP_ACTIVO, whatsappUrl } from './constants';
@@ -11,6 +11,7 @@ import {
   RevealText
 } from './components/AnimatedComponents';
 import { NandutiSun, NandutiHero, NandutiWeave } from './components/Nanduti';
+import { EASE, AL_ENTRAR, heroEn, grupo, hijo, protagonista, sinReparto } from './components/choreography';
 import { ServiceDiagram } from './components/ServiceDiagram';
 import { BrandIcon } from './components/BrandIcon';
 import { TechMarquee } from './components/TechMarquee';
@@ -29,13 +30,20 @@ const ThreadUnderline = ({children}: {children: React.ReactNode}) => (
       aria-hidden="true"
       className="absolute -bottom-1 left-0 h-[0.35em] w-full text-brand-secondary"
     >
-      <path
+      {/* El hilo se teje al final del titular, no al mismo tiempo: arranca
+          justo antes de que el h1 termine de asentarse, que es lo que vuelve
+          dos movimientos en un solo gesto. `pathLength` deja que motion
+          maneje el dasharray sin tener que medir el trazo. */}
+      <motion.path
         d="M2 7.5 C 48 3, 96 9.5, 148 5.5 S 252 3.5, 298 6.5"
         fill="none"
         stroke="currentColor"
         strokeWidth={3}
         strokeLinecap="round"
         vectorEffect="non-scaling-stroke"
+        initial={{pathLength: 0}}
+        animate={{pathLength: 1}}
+        transition={{duration: 1.1, delay: 0.55, ease: EASE}}
       />
     </svg>
   </span>
@@ -298,14 +306,32 @@ export default function App() {
   const y1 = useTransform(scrollYProgress, [0, 1], [0, 200]);
   const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
-  const sectionVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { 
-      opacity: 1, 
-      y: 0,
-      transition: { duration: 0.8, ease: [0.2, 0.65, 0.3, 0.9] }
-    }
-  };
+  /* Quien pide menos movimiento recibe la coreografia colapsada, no
+     acortada: todo aparece junto, sin desplazamiento y sin esperas. */
+  const movimientoReducido = useReducedMotion();
+  const hero = heroEn(movimientoReducido);
+
+  /* La seccion ya no entra: solo reparte el tiempo de sus hijos. Antes
+     aparecia el bloque entero de una, y escalonar ademas los hijos habria
+     apilado dos entradas una encima de otra. */
+  const sectionVariants = grupo(movimientoReducido ? 0 : 0.11);
+
+  /* El hilo que une los tres pasos se teje a medida que se baja, en vez de
+     estar dibujado desde el principio: el recorrido del scroll es el mismo
+     recorrido del proceso. Es `scaleX`, o sea transform, no `width`. */
+  const procesoRef = useRef<HTMLElement>(null);
+  const {scrollYProgress: avanceProceso} = useScroll({
+    target: procesoRef,
+    /* Arranca cuando el borde superior de la seccion entra por abajo del
+       viewport y termina cuando su centro llega al centro de la pantalla, o
+       sea mientras se la esta leyendo. */
+    offset: ['start end', 'center center'],
+  });
+  const avanceSuave = useSpring(avanceProceso, {stiffness: 90, damping: 24, mass: 0.4});
+  /* `reducedMotion` de MotionConfig no alcanza aca: no toca un `style` atado a
+     un MotionValue. Con movimiento reducido el hilo se entrega ya tejido. */
+  const hiloQuieto = useMotionValue(1);
+  const hiloProceso = movimientoReducido ? hiloQuieto : avanceSuave;
 
   return (
     /* reducedMotion="user" hace que motion respete prefers-reduced-motion en
@@ -416,20 +442,24 @@ export default function App() {
           <div className="max-w-7xl mx-auto px-6 w-full">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center w-full">
               {/* Left Column: Content */}
+              {/* El contenedor no entra: solo ordena. Si la columna entera
+                  apareciera Y ademas se escalonaran sus hijos, el visitante
+                  esperaria dos capas de animacion antes de poder usar nada.
+                  Una sola entrada por contenedor. */}
               <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.8, ease: "easeOut" }}
+                variants={sinReparto}
+                initial="oculto"
+                animate="visible"
                 className="flex flex-col items-start text-left"
               >
                 {/* Una linea, no dos pildoras. El par de chips redondeados con
                     punto que late y `uppercase tracking-widest` es la firma
                     visual del landing generado; esto se lee como cabecera de
-                    publicacion, que es lo contrario. */}
+                    publicacion, que es lo contrario.
+
+                    Es decoracion: aparece sin desplazarse. */}
                 <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.15 }}
+                  variants={hero.credencial}
                   className="mb-8 flex items-center gap-3 text-sm text-brand-muted"
                 >
                   <NandutiSun seed={1} className="h-5 w-5 shrink-0 text-brand-primary" />
@@ -443,7 +473,15 @@ export default function App() {
                 {/* Sin degradado en el texto: es otro tic del landing generado, y
                     ademas baja el contraste justo en la linea mas importante. La
                     frase clave se marca con un hilo tejido debajo. */}
-                <h1 className="mb-6 text-balance text-left font-display text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] sm:mb-8 sm:text-5xl md:text-[4.25rem]">
+                {/* Peso 600 y no 800: las tres referencias que miramos
+                    (harryjatkins, displace, interfere) van en 400, 400 y 550.
+                    El peso muy alto en un display grande se lee como
+                    plantilla; el peso medio con tracking cerrado, como
+                    editorial. */}
+                <motion.h1
+                  variants={hero.titular}
+                  className="mb-6 text-balance text-left font-display text-4xl font-semibold leading-[1.08] tracking-[-0.025em] sm:mb-8 sm:text-5xl md:text-[4.25rem]"
+                >
                   {lang === 'es' ? (
                     <>
                       Construyo soluciones tecnológicas que{' '}
@@ -455,15 +493,20 @@ export default function App() {
                       <ThreadUnderline>drive business growth.</ThreadUnderline>
                     </>
                   )}
-                </h1>
-              
-                <RevealText 
-                  key={lang}
-                  text={content.subtitle}
-                  className="text-lg md:text-2xl text-brand-muted leading-relaxed font-light mb-10 sm:mb-12"
-                />
+                </motion.h1>
 
-                <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
+                {/* En el hero el subtitulo entra con el grupo, no por scroll:
+                    ya esta a la vista al cargar. RevealText queda para los
+                    subtitulos de seccion, donde el reveal si corresponde. */}
+                <motion.p
+                  key={lang}
+                  variants={hero.bajada}
+                  className="mb-10 text-lg font-light leading-relaxed text-brand-muted sm:mb-12 md:text-2xl"
+                >
+                  {content.subtitle}
+                </motion.p>
+
+                <motion.div variants={hero.acciones} className="flex flex-col sm:flex-row gap-4 sm:gap-6">
                   {/* El principal abre la conversacion directamente; mandar al
                       visitante a scrollear hasta contacto pierde gente. */}
                   <MagneticButton className="w-full sm:w-auto">
@@ -487,14 +530,20 @@ export default function App() {
                       {content.services}
                     </a>
                   </MagneticButton>
-                </div>
+                </motion.div>
               </motion.div>
 
-              {/* Ñandutí en lugar de la ilustración de stock. Es SVG generado en
-                  el propio bundle, así que no hay chunk ni JSON que descargar. */}
-              <div className="hidden lg:flex justify-center items-center relative w-full h-[450px]">
+              {/* El ñandutí entra con el grupo pero desde su propia columna, con
+                  una escala apenas por debajo de 1: acompaña sin competir con
+                  el titular, que es el protagonista. */}
+              <motion.div
+                initial={{opacity: 0, scale: 0.96}}
+                animate={{opacity: 1, scale: 1}}
+                transition={{duration: 0.8, delay: 0.18, ease: EASE}}
+                className="relative hidden h-[450px] w-full items-center justify-center lg:flex"
+              >
                 <NandutiHero className="w-full max-w-[420px]" />
-              </div>
+              </motion.div>
             </div>
           </div>
         </section>
@@ -504,14 +553,14 @@ export default function App() {
           id="services"
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={AL_ENTRAR}
           variants={sectionVariants}
           className="section-tint relative overflow-hidden py-20"
         >
           <div className="absolute inset-0 bg-dot-pattern opacity-10 pointer-events-none" />
-          <div className="relative z-10 mx-auto w-full max-w-7xl px-6 md:px-12 lg:px-24">
+          <motion.div className="relative z-10 mx-auto w-full max-w-7xl px-6 md:px-12 lg:px-24">
             <div className="mb-20">
-              <h2 className="text-4xl md:text-6xl font-display font-bold mb-6">{content.servicesTitle}</h2>
+              <motion.h2 variants={protagonista} className="text-4xl md:text-6xl font-display font-bold mb-6">{content.servicesTitle}</motion.h2>
               <RevealText 
                 key={`subtitle-${lang}`}
                 text={content.servicesSubtitle}
@@ -519,7 +568,7 @@ export default function App() {
               />
             </div>
           
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <motion.div variants={grupo(0.07)} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {SERVICES.map((service, idx) => {
                 const Icon = ICONS[service.icon as keyof typeof ICONS];
                 const serviceContent = content.servicesList[idx];
@@ -537,6 +586,7 @@ export default function App() {
                 return (
                   <motion.div
                     key={service.title}
+                    variants={hijo(14)}
                     whileHover={{ scale: 1.02 }}
                     transition={{ duration: 0.3, ease: "easeInOut" }}
                     className="h-full"
@@ -574,23 +624,24 @@ export default function App() {
                   </motion.div>
                 );
               })}
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </motion.section>
 
         {/* Como trabajo: responde "que pasa si te escribo" apenas el visitante
             termina de ver que hacés, que es cuando se lo pregunta. */}
         <motion.section
+          ref={procesoRef}
           id="process"
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={AL_ENTRAR}
           variants={sectionVariants}
           className="relative overflow-hidden py-20"
         >
-          <div className="relative z-10 mx-auto w-full max-w-7xl px-6 md:px-12 lg:px-24">
+          <motion.div className="relative z-10 mx-auto w-full max-w-7xl px-6 md:px-12 lg:px-24">
             <div className="mb-20">
-              <h2 className="text-4xl md:text-6xl font-display font-bold mb-6 text-balance">{content.processTitle}</h2>
+              <motion.h2 variants={protagonista} className="text-4xl md:text-6xl font-display font-bold mb-6 text-balance">{content.processTitle}</motion.h2>
               <RevealText
                 key={`process-subtitle-${lang}`}
                 text={content.processSubtitle}
@@ -598,11 +649,14 @@ export default function App() {
               />
             </div>
 
-            <ol className="relative grid gap-12 md:grid-cols-3 md:gap-8">
-              {/* Hilo que une los tres pasos, al modo del radio de un ñandutí. */}
-              <span
+            <motion.ol variants={grupo(0.14)} className="relative grid gap-12 md:grid-cols-3 md:gap-8">
+              {/* Hilo que une los tres pasos, al modo del radio de un ñandutí.
+                  Se teje de izquierda a derecha con el avance del scroll: el
+                  recorrido de la pagina es el recorrido del proceso. */}
+              <motion.span
                 aria-hidden="true"
-                className="hidden md:block absolute left-0 right-0 top-7 h-px bg-gradient-to-r from-brand-primary/40 via-brand-primary/20 to-transparent"
+                style={{scaleX: hiloProceso}}
+                className="absolute left-0 right-0 top-7 hidden h-px origin-left bg-gradient-to-r from-brand-primary/40 via-brand-primary/20 to-transparent md:block"
               />
 
               {PROCESS.map((step, idx) => {
@@ -624,8 +678,8 @@ export default function App() {
                   </li>
                 );
               })}
-            </ol>
-          </div>
+            </motion.ol>
+          </motion.div>
         </motion.section>
 
         {/* Why Me Section - Bento Grid */}
@@ -633,13 +687,13 @@ export default function App() {
           id="whyme"
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={AL_ENTRAR}
           variants={sectionVariants}
           className="py-20"
         >
-          <div className="mx-auto w-full max-w-7xl px-6 md:px-12 lg:px-24">
+          <motion.div className="mx-auto w-full max-w-7xl px-6 md:px-12 lg:px-24">
             <div className="mb-20">
-              <h2 className="text-4xl md:text-6xl font-display font-bold mb-8 text-balance">{content.whyMeTitle}</h2>
+              <motion.h2 variants={protagonista} className="text-4xl md:text-6xl font-display font-bold mb-8 text-balance">{content.whyMeTitle}</motion.h2>
               <RevealText 
                 key={`whyme-subtitle-${lang}`}
                 text={content.whyMeSubtitle}
@@ -647,7 +701,7 @@ export default function App() {
               />
             </div>
           
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <motion.div variants={grupo(0.09)} className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {WHY_ME.map((item, idx) => {
                 const Icon = ICONS[item.icon as keyof typeof ICONS];
                 const whyMeContent = content.whyMeList[idx];
@@ -655,6 +709,7 @@ export default function App() {
                 return (
                   <motion.div
                     key={item.title}
+                    variants={hijo(14)}
                     whileHover={{ scale: 1.02 }}
                     transition={{ duration: 0.3, ease: "easeInOut" }}
                   >
@@ -672,8 +727,8 @@ export default function App() {
                   </motion.div>
                 );
               })}
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </motion.section>
 
         {/* Sobre mi. Antes era la seccion "Descargar CV" y ocupaba una pantalla
@@ -682,7 +737,7 @@ export default function App() {
           id="about"
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={AL_ENTRAR}
           variants={sectionVariants}
           className="section-tint relative overflow-hidden py-20"
         >
@@ -690,8 +745,8 @@ export default function App() {
             seed={1}
             className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 text-brand-primary opacity-[0.12]"
           />
-          <div className="relative z-10 mx-auto w-full max-w-3xl px-6 md:px-12 lg:px-24">
-            <h2 className="text-4xl md:text-5xl font-display font-bold mb-8 text-balance">{content.aboutTitle}</h2>
+          <motion.div className="relative z-10 mx-auto w-full max-w-3xl px-6 md:px-12 lg:px-24">
+            <motion.h2 variants={protagonista} className="text-4xl md:text-5xl font-display font-bold mb-8 text-balance">{content.aboutTitle}</motion.h2>
             <p className="text-xl text-brand-muted leading-relaxed mb-8 text-balance">
               {content.aboutText}
             </p>
@@ -708,7 +763,7 @@ export default function App() {
               <ICONS.Download size={16} className="transition-transform group-hover:translate-y-0.5" />
               {content.cvButton}
             </a>
-          </div>
+          </motion.div>
         </motion.section>
 
         {/* Stack como carrusel: dos carriles que corren en sentidos opuestos.
@@ -720,7 +775,7 @@ export default function App() {
         >
           {/* El carrusel vive dentro del mismo contenedor que el resto: a borde
               completo hacia que las demas secciones se vieran angostas. */}
-          <div className="relative z-10 mx-auto w-full max-w-7xl px-6 md:px-12 lg:px-24">
+          <motion.div className="relative z-10 mx-auto w-full max-w-7xl px-6 md:px-12 lg:px-24">
             <div className="mb-10">
               <h2 className="font-display text-2xl font-bold tracking-tight">
                 {content.stackToggle}
@@ -729,7 +784,7 @@ export default function App() {
             </div>
 
             <TechMarquee />
-          </div>
+          </motion.div>
         </section>
 
         {/* Contact Section */}
@@ -737,15 +792,15 @@ export default function App() {
           id="contact" 
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={AL_ENTRAR}
           variants={sectionVariants}
           className="relative overflow-hidden py-20 text-center"
         >
           <div className="absolute inset-0 bg-mesh-gradient opacity-20 pointer-events-none" />
-          <div className="relative z-10 mx-auto w-full max-w-4xl px-6 md:px-12 lg:px-24">
-            <h2 className="text-5xl md:text-7xl mb-10 font-display font-bold leading-tight tracking-tight text-balance">
+          <motion.div className="relative z-10 mx-auto w-full max-w-4xl px-6 md:px-12 lg:px-24">
+            <motion.h2 variants={protagonista} className="text-5xl md:text-7xl mb-10 font-display font-bold leading-tight tracking-tight text-balance">
               {content.contactTitle}
-            </h2>
+            </motion.h2>
             <RevealText 
               key={`contact-subtitle-${lang}`}
               text={content.contactSubtitle}
@@ -780,7 +835,7 @@ export default function App() {
                 <ICONS.ShieldCheck size={18} className="text-brand-secondary" /> {content.badge2}
               </div>
             </div>
-          </div>
+          </motion.div>
         </motion.section>
 
         {/* Footer */}

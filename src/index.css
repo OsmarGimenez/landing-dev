@@ -352,3 +352,54 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* --- Dibujado de los esquemas de servicio --------------------------------
+   El trazo se recorre con stroke-dashoffset, que es la unica forma de dibujar
+   line-art. Es la excepcion declarada a "solo transform y opacity": es
+   pintura, no maquetado, asi que no dispara layout ni toca el CLS.
+
+   El dasharray va en un valor fijo mayor que el perimetro de cualquier figura
+   del viewBox de 200x200 (la mas larga es el marco de la landing, ~544), en
+   vez de medir cada path por JavaScript. Las masas rellenas quedan fuera:
+   no tienen trazo que recorrer, solo aparecen. */
+.diagrama :is(path, line, circle, ellipse, rect, polygon):not([stroke='none']) {
+  stroke-dasharray: 600;
+  stroke-dashoffset: 600;
+}
+
+.diagrama [stroke='none'] {
+  opacity: 0;
+}
+
+.diagrama--dibujado :is(path, line, circle, ellipse, rect, polygon):not([stroke='none']) {
+  animation: dibujar-trazo 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+.diagrama--dibujado [stroke='none'] {
+  animation: aparecer-masa 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.6s forwards;
+}
+
+@keyframes dibujar-trazo {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes aparecer-masa {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Con movimiento reducido el esquema esta completo desde el principio: no se
+   dibuja, se muestra. El contenido nunca depende de que corra una animacion. */
+@media (prefers-reduced-motion: reduce) {
+  .diagrama :is(path, line, circle, ellipse, rect, polygon):not([stroke='none']) {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+
+  .diagrama [stroke='none'] {
+    opacity: 1;
+  }
+}
