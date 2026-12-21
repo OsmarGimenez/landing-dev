@@ -133,25 +133,41 @@ export const NandutiHero = ({className = ''}: {className?: string}) => {
   const ref = useRef<HTMLDivElement>(null);
   const movimientoReducido = useReducedMotion();
 
-  // El tejido acompaña al scroll: cada paño gira un poco distinto, así el
-  // conjunto se abre en vez de rotar como un bloque. Es `rotate`, o sea
-  // transform puro, y el giro lento en CSS de cada sol sigue corriendo
-  // debajo: las dos rotaciones se componen.
+  /* El tejido acompaña al scroll: cada paño gira distinto, así el conjunto se
+     abre en vez de rotar como un bloque. Es `rotate` y `y`, o sea transform
+     puro, y el giro lento en CSS de cada sol sigue corriendo debajo: las dos
+     rotaciones se componen.
+
+     El `offset` importa más de lo que parece. Con `['start end', ...]` el
+     rango arranca cuando el borde superior entra por abajo del viewport —pero
+     el hero YA está en pantalla al cargar, así que esa mitad del recorrido se
+     consume antes de que nadie scrollee y solo queda la otra. Medido, giraba
+     entre 5 y 12 grados por pantalla: invisible. Arrancando en
+     `['start start', ...]` el rango completo cae dentro de lo que se recorre. */
   const {scrollYProgress} = useScroll({
     target: ref,
-    offset: ['start end', 'end start'],
+    offset: ['start start', 'end start'],
   });
 
-  const giroExterno = useTransform(scrollYProgress, [0, 1], [0, 34]);
-  const giroMedio = useTransform(scrollYProgress, [0, 1], [0, -26]);
-  const giroInterno = useTransform(scrollYProgress, [0, 1], [0, 48]);
+  const giroExterno = useTransform(scrollYProgress, [0, 1], [0, 155]);
+  const giroMedio = useTransform(scrollYProgress, [0, 1], [0, -120]);
+  const giroInterno = useTransform(scrollYProgress, [0, 1], [0, 210]);
+
+  /* Deriva vertical distinta por capa: lo que convierte tres círculos
+     concéntricos en algo con profundidad. La de afuera se queda atrás, la de
+     adentro se adelanta. */
+  const derivaExterna = useTransform(scrollYProgress, [0, 1], [0, 70]);
+  const derivaInterna = useTransform(scrollYProgress, [0, 1], [0, -45]);
   const quieto = useTransform(scrollYProgress, () => 0);
 
   const giro = (v: typeof giroExterno) => (movimientoReducido ? quieto : v);
 
   return (
     <div ref={ref} className={`relative aspect-square ${className}`}>
-      <motion.div className="absolute inset-0" style={{rotate: giro(giroExterno)}}>
+      <motion.div
+        className="absolute inset-0"
+        style={{rotate: giro(giroExterno), y: giro(derivaExterna)}}
+      >
         <NandutiSun
           seed={2}
           className="nanduti-spin h-full w-full text-brand-primary opacity-70"
@@ -165,7 +181,10 @@ export const NandutiHero = ({className = ''}: {className?: string}) => {
           style={{animationDuration: '95s'}}
         />
       </motion.div>
-      <motion.div className="absolute inset-[30%]" style={{rotate: giro(giroInterno)}}>
+      <motion.div
+        className="absolute inset-[30%]"
+        style={{rotate: giro(giroInterno), y: giro(derivaInterna)}}
+      >
         <NandutiSun
           seed={0}
           className="nanduti-spin h-full w-full text-brand-primary opacity-90"
@@ -209,5 +228,56 @@ export const NandutiWeave = ({className = ''}: {className?: string}) => {
       </defs>
       <rect width="100%" height="100%" fill="url(#nanduti-weave)" />
     </svg>
+  );
+};
+
+/**
+ * Ñandutí de fondo, atado al scroll de toda la página.
+ *
+ * Resuelve el hueco más grande que tenía la coreografía: las entradas pasan
+ * una sola vez y después, en todo el largo del medio, no se movía nada
+ * mientras se baja. Esto gira de punta a punta del documento, así que siempre
+ * hay algo respondiendo al scroll.
+ *
+ * Es una sola capa fija, con `transform` nada más y opacidad muy baja: no
+ * compite con el contenido, se nota de reojo. `pointer-events-none` para que
+ * no se coma ningún clic, y fuera del flujo, así que no puede tocar el CLS.
+ */
+export const NandutiFondo = () => {
+  const movimientoReducido = useReducedMotion();
+  const {scrollYProgress} = useScroll();
+
+  /* Todos los hooks antes de cualquier salida temprana. El `return null` de
+     movimiento reducido va despues, o el orden de hooks cambia entre renders. */
+  const giroMayor = useTransform(scrollYProgress, [0, 1], [0, 300]);
+  const giroMenor = useTransform(scrollYProgress, [0, 1], [0, -210]);
+  const deriva = useTransform(scrollYProgress, [0, 1], ['-8%', '8%']);
+
+  if (movimientoReducido) return null;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 -z-10 hidden overflow-hidden lg:block"
+    >
+      <motion.div
+        className="absolute -right-[18%] top-1/2 aspect-square w-[70vw] max-w-[920px] -translate-y-1/2"
+        style={{rotate: giroMayor, y: deriva, willChange: 'transform'}}
+      >
+        <NandutiSun
+          seed={3}
+          className="h-full w-full text-brand-primary opacity-[0.16] dark:opacity-[0.20]"
+        />
+      </motion.div>
+      <motion.div
+        className="absolute -left-[22%] top-1/4 aspect-square w-[52vw] max-w-[680px]"
+        style={{rotate: giroMenor, willChange: 'transform'}}
+      >
+        <NandutiSun
+          seed={5}
+          className="h-full w-full text-brand-secondary opacity-[0.12] dark:opacity-[0.16]"
+        />
+      </motion.div>
+    </div>
   );
 };

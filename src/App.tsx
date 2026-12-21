@@ -10,9 +10,10 @@ import {
   Noise,
   RevealText
 } from './components/AnimatedComponents';
-import { NandutiSun, NandutiHero, NandutiWeave } from './components/Nanduti';
+import { NandutiSun, NandutiHero, NandutiWeave, NandutiFondo } from './components/Nanduti';
 import { EASE, AL_ENTRAR, heroEn, grupo, hijo, protagonista, sinReparto } from './components/choreography';
 import { ScrollSuave } from './components/ScrollSuave';
+import { Paralaje } from './components/Paralaje';
 import { ServiceDiagram } from './components/ServiceDiagram';
 import { BrandIcon } from './components/BrandIcon';
 import { TechMarquee } from './components/TechMarquee';
@@ -342,7 +343,11 @@ export default function App() {
        agitaba, y Lighthouse no lo mide. */
     <MotionConfig reducedMotion="user">
     <ScrollSuave />
-    <div className="min-h-screen selection:bg-brand-primary/30 overflow-x-hidden bg-brand-bg font-sans text-brand-text transition-colors duration-500">
+    <NandutiFondo />
+    {/* Sin `bg-brand-bg` a proposito: `body` ya lo tiene, y repetirlo aca
+        creaba un fondo opaco que tapaba por completo el nanduti fijo de
+        `-z-10`. Estaba girando perfecto, invisible. */}
+    <div className="min-h-screen selection:bg-brand-primary/30 overflow-x-hidden font-sans text-brand-text transition-colors duration-500">
       {WHATSAPP_ACTIVO && (
         <a
           href={whatsappUrl('flotante', lang)}
@@ -561,14 +566,14 @@ export default function App() {
         >
           <div className="absolute inset-0 bg-dot-pattern opacity-10 pointer-events-none" />
           <motion.div className="relative z-10 mx-auto w-full max-w-7xl px-6 md:px-12 lg:px-24">
-            <div className="mb-20">
+            <Paralaje distancia={-28} className="mb-20">
               <motion.h2 variants={protagonista} className="text-4xl md:text-6xl font-display font-bold mb-6">{content.servicesTitle}</motion.h2>
               <RevealText 
                 key={`subtitle-${lang}`}
                 text={content.servicesSubtitle}
                 className="text-xl text-brand-muted max-w-2xl text-balance"
               />
-            </div>
+            </Paralaje>
           
             <motion.div variants={grupo(0.07)} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {SERVICES.map((service, idx) => {
@@ -588,7 +593,7 @@ export default function App() {
                 return (
                   <motion.div
                     key={service.title}
-                    variants={hijo(14)}
+                    variants={hijo(38)}
                     whileHover={{ scale: 1.02 }}
                     transition={{ duration: 0.3, ease: "easeInOut" }}
                     className="h-full"
@@ -642,14 +647,14 @@ export default function App() {
           className="relative overflow-hidden py-20"
         >
           <motion.div className="relative z-10 mx-auto w-full max-w-7xl px-6 md:px-12 lg:px-24">
-            <div className="mb-20">
+            <Paralaje distancia={-28} className="mb-20">
               <motion.h2 variants={protagonista} className="text-4xl md:text-6xl font-display font-bold mb-6 text-balance">{content.processTitle}</motion.h2>
               <RevealText
                 key={`process-subtitle-${lang}`}
                 text={content.processSubtitle}
                 className="text-xl text-brand-muted max-w-2xl text-balance"
               />
-            </div>
+            </Paralaje>
 
             <motion.ol variants={grupo(0.14)} className="relative grid gap-12 md:grid-cols-3 md:gap-8">
               {/* Hilo que une los tres pasos, al modo del radio de un ñandutí.
@@ -694,14 +699,14 @@ export default function App() {
           className="py-20"
         >
           <motion.div className="mx-auto w-full max-w-7xl px-6 md:px-12 lg:px-24">
-            <div className="mb-20">
+            <Paralaje distancia={-28} className="mb-20">
               <motion.h2 variants={protagonista} className="text-4xl md:text-6xl font-display font-bold mb-8 text-balance">{content.whyMeTitle}</motion.h2>
               <RevealText 
                 key={`whyme-subtitle-${lang}`}
                 text={content.whyMeSubtitle}
                 className="text-xl text-brand-muted max-w-3xl text-balance"
               />
-            </div>
+            </Paralaje>
           
             <motion.div variants={grupo(0.09)} className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {WHY_ME.map((item, idx) => {
@@ -711,7 +716,7 @@ export default function App() {
                 return (
                   <motion.div
                     key={item.title}
-                    variants={hijo(14)}
+                    variants={hijo(38)}
                     whileHover={{ scale: 1.02 }}
                     transition={{ duration: 0.3, ease: "easeInOut" }}
                   >

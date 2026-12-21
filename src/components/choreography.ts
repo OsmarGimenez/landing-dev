@@ -41,7 +41,7 @@ export const grupo = (paso = 0.1, espera = 0): Variants => ({
  * `distancia` es lo que distingue jerarquía: el protagonista recorre más
  * camino que el acompañante, y la decoración no se mueve, solo aparece.
  */
-export const hijo = (distancia = 12, duracion = 0.55): Variants => ({
+export const hijo = (distancia = 32, duracion = 0.6): Variants => ({
   oculto: {opacity: 0, y: distancia},
   visible: {opacity: 1, y: 0, transition: {duration: duracion, ease: EASE}},
 });
@@ -58,8 +58,8 @@ export const hijo = (distancia = 12, duracion = 0.55): Variants => ({
  */
 export const beat = (
   espera: number,
-  distancia = 12,
-  duracion = 0.55,
+  distancia = 32,
+  duracion = 0.6,
 ): Variants => ({
   oculto: {opacity: 0, y: distancia},
   visible: {
@@ -87,7 +87,7 @@ export const decoracion: Variants = {
  * mirando aparecer las cosas de a una.
  */
 export const heroEn = (reducido: boolean | null) => ({
-  titular: beat(0, 16, 0.6),
+  titular: beat(0, 44, 0.7),
   credencial: {
     oculto: {opacity: 0},
     visible: {
@@ -95,18 +95,18 @@ export const heroEn = (reducido: boolean | null) => ({
       transition: {duration: 0.4, delay: reducido ? 0 : 0.08, ease: EASE},
     },
   } satisfies Variants,
-  bajada: beat(reducido ? 0 : 0.15, 10, 0.5),
-  acciones: beat(reducido ? 0 : 0.21, 8, 0.5),
+  bajada: beat(reducido ? 0 : 0.15, 28, 0.6),
+  acciones: beat(reducido ? 0 : 0.21, 20, 0.6),
 });
 
 /** Contenedor que solo agrupa: cada hijo del hero trae su propio tiempo. */
 export const sinReparto: Variants = {oculto: {}, visible: {}};
 
 /** Protagonista: recorre más y dura un poco más. */
-export const protagonista = hijo(16, 0.6);
+export const protagonista = hijo(44, 0.7);
 
 /** Acompañante: menos recorrido. */
-export const acompanante = hijo(10, 0.5);
+export const acompanante = hijo(26, 0.55);
 
 /**
  * El viewport compartido de los reveals.
