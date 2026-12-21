@@ -1,7 +1,7 @@
 ---
 date: 2026-09-12
 type: article
-tags: [git, ramas, landing-cv, main, historia]
+tags: [git, ramas, landing-cv, main, landing-motion, historia]
 status: vigente
 ---
 
@@ -9,6 +9,9 @@ status: vigente
 
 Este repo mantiene dos versiones vivas del sitio. No son «vieja y nueva» en el
 sentido de que una esté para borrar: son dos piezas con propósitos distintos.
+
+Desde 2026-12-21 hay además una tercera rama, `landing-motion`, que no es una
+versión distinta del sitio sino una propuesta sobre `main`. Está al final.
 
 ## `landing-cv` — la versión currículum
 
@@ -52,6 +55,22 @@ respaldo, como un enlace discreto dentro de «Sobre mí».
 Otros cambios: arranca en español, WhatsApp es el CTA principal, y quedan
 cuatro dependencias.
 
+## `landing-motion` — la propuesta de movimiento
+
+- **Commit:** `a62d4e9`, salida de `main` en `8b83cf9`
+- **Abierta.** No es una tercera versión del sitio: es `main` con coreografía
+  de movimiento, a la espera de decidir si se fusiona.
+
+Mismo contenido, mismas secciones, mismos textos. Lo único que cambia es cómo
+se mueve, más el peso del titular, que bajó de 800 a 600. El criterio completo
+está en [[coreografia-de-movimiento]].
+
+Lo verificado antes de commitear: CLS 0,00 igual que `main`, accesibilidad y
+SEO en 100, sin desborde en los cuatro breakpoints, y +2,27 kB de bundle.
+
+Si se fusiona, esta sección se reescribe y la rama se archiva. Si no, se
+conserva como `landing-cv`: a un `git checkout` de distancia.
+
 ## Por qué se conserva `landing-cv`
 
 Tres razones prácticas:
@@ -67,10 +86,10 @@ Tres razones prácticas:
 
 - **No tocar `landing-cv`.** Está congelada a propósito. Si alguna vez hace
   falta actualizarla, sale de ahí una rama nueva.
-- **Nada de force push** en ninguna de las dos.
-- El vault (`raw/`, `wiki/`, `outputs/`, `docs/`, `tasks/`) vive solo en
-  `main`. `landing-cv` es anterior a que existiera, y así queda: las notas
-  documentan las dos ramas desde un solo lugar.
+- **Nada de force push** en ninguna de las tres.
+- El vault (`raw/`, `wiki/`, `outputs/`, `docs/`, `tasks/`) vive en `main` y en
+  lo que sale de `main`. `landing-cv` es anterior a que existiera, y así queda:
+  las notas documentan las tres ramas desde un solo lugar.
 
 Relacionado: [[historia-de-optimizacion-del-bundle]] cuenta cómo se redujo el
 peso en `main`, que es una de las diferencias más grandes entre ambas.

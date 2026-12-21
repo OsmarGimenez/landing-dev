@@ -133,3 +133,36 @@ Formato por entrada:
   conservando el nombre exacto. Y al validar un PDF no alcanza con que abra:
   el viejo reportaba «1 página» igual, pero con cero caracteres de texto.
   Verificar que extraiga contenido, no solo que tenga cabecera y `%%EOF`.
+
+## 2026-12-21 — `transform: none` y `scaleX(1)` se leen igual
+- **Qué pasó:** al verificar el hilo del proceso reporté que estaba quieto,
+  leyendo el `transform` con `DOMMatrixReadOnly` y mirando el componente `a`.
+  Para `transform: none` eso devuelve la matriz identidad, o sea `a === 1`:
+  exactamente lo mismo que una escala real de 1. Las dos situaciones
+  —«motion todavía no escribió nada» y «el valor llegó a 1»— son
+  indistinguibles por esa vía. El hilo sí estaba roto, pero por otro motivo,
+  y mi medición no mostraba el motivo.
+- **Corrección:** leer `elemento.style.transform` (lo que motion escribió,
+  como cadena) antes de convertirlo a matriz, y tratar `none` como «sin valor»
+  en vez de como 1.
+- **Regla derivada:** al medir un transform, distinguir siempre «sin escribir»
+  de «escrito con el valor neutro». Vale para `transform`, `opacity` heredada
+  y cualquier propiedad cuyo valor por defecto coincida con el estado final
+  que se está buscando.
+
+## 2026-12-21 — Un resorte persiguiendo saltos instantáneos no es la animación
+- **Qué pasó:** medí el hilo del proceso con `scrollTo({behavior: 'instant'})`
+  a fracciones del documento y 600 ms de espera. Dio `0 → 0 → 0 → 0,5 → 1`, y
+  lo interpreté como que el valor se quedaba clavado y aparecía de golpe. No
+  era eso: el `useSpring` venía persiguiendo saltos de cientos de píxeles que
+  ninguna persona hace, y no llegaba al reposo entre muestra y muestra.
+  Midiendo por el borde de la sección y con 1400 ms de espera, el barrido real
+  es limpio: `0,02 → 0,30 → 0,60 → 0,91 → 1,00`.
+- **Corrección:** posicionar por la geometría del elemento que se mide, no por
+  fracción del documento, y esperar a que el resorte llegue al reposo antes de
+  leer.
+- **Regla derivada:** un valor pasado por `useSpring` no se mide con saltos
+  instantáneos. Se mide en reposo, o no se mide. Y antes de declarar rota una
+  animación ligada al scroll, revisar que el `offset` de `useScroll` esté bien
+  formado: en este caso el bug real era `['start 85%', 'center 55%']`, que se
+  arregló con la forma canónica `['start end', 'center center']`.
