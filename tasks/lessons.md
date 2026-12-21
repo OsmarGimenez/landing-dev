@@ -166,3 +166,46 @@ Formato por entrada:
   animación ligada al scroll, revisar que el `offset` de `useScroll` esté bien
   formado: en este caso el bug real era `['start 85%', 'center 55%']`, que se
   arregló con la forma canónica `['start end', 'center center']`.
+
+## 2026-12-21 — Correcto no es lo mismo que perceptible
+- **Qué pasó:** entregué la coreografía de movimiento como terminada, con
+  todo verificado: lint, build, CLS 0,00, Lighthouse, cuatro breakpoints,
+  movimiento reducido. Osmar la miró y dijo «es lo mismo que está en main».
+  Tenía razón. Todo lo que verifiqué era verdad y nada de eso respondía la
+  pregunta que importaba, que era si el movimiento **se nota**. Medido
+  después: el ñandutí del hero giraba entre 5 y 12 grados por pantalla
+  completa, y los recorridos de entrada eran de 8 a 16 px.
+- **Corrección:** medir la magnitud del efecto, no solo su existencia. Grados
+  por pantalla de scroll, píxeles de recorrido, cuántas pantallas pasan sin
+  que se mueva nada.
+- **Regla derivada:** cuando el pedido es sobre una sensación («que tenga más
+  movimiento», «que se vea más profesional»), la verificación tiene que
+  incluir una magnitud comparable contra el estado anterior. «La animación
+  existe y no rompe nada» es la mitad del trabajo. Y al elegir entre
+  disciplina y efecto en un pedido así, errar del lado del efecto: achicar
+  después es barato, y que no se note cuesta una ronda entera.
+
+## 2026-12-21 — `offset` de useScroll para algo que ya está en pantalla
+- **Qué pasó:** el ñandutí del hero usaba
+  `offset: ['start end', 'end start']`, el rango «desde que entra hasta que
+  sale». Pero el hero ya está en pantalla cuando la página carga, así que la
+  primera mitad de ese recorrido se consume antes de que nadie scrollee y solo
+  queda la otra. De ahí los 10 grados en vez de los 34 configurados.
+- **Corrección:** `offset: ['start start', 'end start']` para cualquier
+  elemento visible al cargar.
+- **Regla derivada:** el `offset` de `useScroll` se elige según dónde está el
+  elemento al cargar la página, no por costumbre. Para algo arriba del todo,
+  `start end` regala medio rango.
+
+## 2026-12-21 — Un z-index negativo pierde contra el fondo de su propio padre
+- **Qué pasó:** monté un ñandutí de fondo en `-z-10` y no se veía. Supuse
+  opacidad; era el orden de pintado. El contenedor `.min-h-screen` repetía
+  `bg-brand-bg` —que `body` ya tenía— y en el algoritmo de pintado los hijos
+  de z-index negativo van **antes** que los fondos de los bloques en flujo.
+  Lo importante: `NandutiWeave`, la trama de fondo del proyecto, tiene el
+  mismo `-z-10` y estaba tapada por lo mismo. Nunca se vio, tampoco en `main`.
+- **Corrección:** sacar el `bg-brand-bg` repetido del contenedor.
+- **Regla derivada:** un `-z-10` solo se ve si ningún ancestro en flujo tiene
+  fondo opaco. Antes de tocar la opacidad de algo invisible, revisar con
+  `elementFromPoint` qué se está pintando encima: distingue «es muy tenue» de
+  «está tapado», que se arreglan de forma distinta.

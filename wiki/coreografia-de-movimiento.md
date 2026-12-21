@@ -1,7 +1,7 @@
 ---
 date: 2026-12-21
 type: article
-tags: [animacion, motion, scroll, accesibilidad, rendimiento, landing-motion]
+tags: [animacion, motion, scroll, lenis, accesibilidad, rendimiento, landing-motion]
 status: vigente
 ---
 
@@ -121,15 +121,87 @@ La regla del criterio es **colapsar la coreografía, no acortarla**: sin
 desplazamiento, sin esperas, todo junto. Los diagramas se entregan ya
 dibujados; el hilo del proceso, ya tejido.
 
+## El volumen importa tanto como el criterio
+
+La primera versión de esto era correcta y no se notaba. Osmar la miró y dijo
+«es lo mismo que está en main». Tenía razón, y el número lo confirmó: **el
+ñandutí del hero giraba entre 5 y 12 grados por pantalla completa de scroll.**
+
+La causa no eran los grados sino el `offset` de `useScroll`:
+
+```ts
+// Mal: el hero YA está en pantalla al cargar, así que la primera mitad del
+// recorrido se consume antes de que nadie scrollee.
+offset: ['start end', 'end start']
+
+// Bien: el rango completo cae dentro de lo que realmente se recorre.
+offset: ['start start', 'end start']
+```
+
+Con eso, los mismos 155 grados que antes eran 10. **Para un elemento que ya
+está visible al cargar, `start end` desperdicia medio rango.**
+
+Los recorridos de entrada también subieron, de 8-16 px a 20-44 px. A 8 px no
+se percibe que algo entró: se percibe que ya estaba.
+
+## Movimiento continuo, no solo entradas
+
+El hueco más grande no era el tamaño de los efectos sino **dónde** estaban.
+Las entradas pasan una sola vez, y en todo el largo del medio de la página no
+se movía nada mientras se baja.
+
+Dos piezas lo cubren:
+
+- **`NandutiFondo`** — dos capas fijas contrarrotando, atadas al scroll de
+  todo el documento. Gira 50 grados por pantalla y no se detiene nunca. Solo
+  en escritorio (`hidden lg:block`).
+- **`Paralaje`** — envoltura reutilizable que mueve su contenido más rápido o
+  más lento que la página. Los tres encabezados de sección la usan con
+  `distancia={-28}`.
+
+## Scroll suave con Lenis
+
+Es lo que usa displace.agency y la diferencia de sensación más grande respecto
+de las referencias. La razón real de que esté no es el scroll en sí: **es que
+amplifica todo lo demás.** Un paralaje sobre scroll nativo salta; el mismo
+paralaje sobre scroll interpolado respira.
+
+Lenis no reemplaza la barra ni mueve el documento con `transform`: interpola la
+posición y la aplica con `scrollTo`, así que sigue emitiendo eventos nativos.
+Por eso `useScroll` lo ve sin conectar nada y `position: sticky` sigue andando.
+
+Con movimiento reducido no se monta: interpolar el scroll es justamente el tipo
+de efecto que causa mareo.
+
+## El bug que la trama de fondo tenía desde siempre
+
+Al montar el ñandutí de fondo no se veía nada. No era la opacidad: el
+contenedor `.min-h-screen` repetía `bg-brand-bg`, que **`body` ya tenía**, y un
+hijo de z-index negativo se pinta *antes* que el fondo de un bloque en flujo.
+
+Lo importante es que `NandutiWeave` —la trama de fondo que el proyecto tiene
+desde el principio, también en `-z-10`— estaba tapada por lo mismo. **Nunca se
+vio, tampoco en `main`.** Se renderizaba en cada carga, invisible.
+
+Sacar el `bg-brand-bg` repetido del contenedor arregla las dos cosas de una.
+
 ## El costo
 
-| | `main` | `landing-motion` |
-|---|---|---|
-| Bundle | 426,51 kB | 428,78 kB |
-| CLS | 0,00 | 0,00 |
+| | `main` | Coreografía | + Lenis | + volumen |
+|---|---|---|---|---|
+| Bundle | 426,51 kB | 428,78 kB | 455,76 kB | 456,89 kB |
+| Gzip | 141,21 kB | 141,34 kB | 148,56 kB | 148,87 kB |
+| CLS | 0,00 | 0,00 | 0,00 | 0,00 |
 
-**+2,27 kB por toda la coreografía**, porque `motion` ya estaba en el bundle y
-solo se animan `transform` y `opacity`, que no tocan el layout. Ver
+La coreografía entera costó **+2,27 kB**, porque `motion` ya estaba y solo se
+animan `transform` y `opacity`. **Lenis costó +27 kB**, que es más de lo que yo
+había estimado: el import ya es el mínimo del paquete y no hay camino más
+liviano.
+
+Eso deja el sitio en **148,87 kB gzip contra un presupuesto de 150** para una
+landing. Entra, pero raspando, y vale tenerlo presente antes de sumar cualquier
+otra cosa. Si el peso llegara a pesar más que la sensación, un `lerp` propio en
+`rAF` hace el 80% de Lenis en ~1 kB. Ver
 [[historia-de-optimizacion-del-bundle]] y [[lighthouse-100]].
 
 ## Un cambio que no es de movimiento
