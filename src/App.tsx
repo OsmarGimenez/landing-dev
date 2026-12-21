@@ -12,6 +12,7 @@ import {
 } from './components/AnimatedComponents';
 import { NandutiSun, NandutiHero, NandutiWeave } from './components/Nanduti';
 import { EASE, AL_ENTRAR, heroEn, grupo, hijo, protagonista, sinReparto } from './components/choreography';
+import { ScrollSuave } from './components/ScrollSuave';
 import { ServiceDiagram } from './components/ServiceDiagram';
 import { BrandIcon } from './components/BrandIcon';
 import { TechMarquee } from './components/TechMarquee';
@@ -340,6 +341,7 @@ export default function App() {
        mano. Para alguien con sensibilidad al movimiento la pagina entera se
        agitaba, y Lighthouse no lo mide. */
     <MotionConfig reducedMotion="user">
+    <ScrollSuave />
     <div className="min-h-screen selection:bg-brand-primary/30 overflow-x-hidden bg-brand-bg font-sans text-brand-text transition-colors duration-500">
       {WHATSAPP_ACTIVO && (
         <a

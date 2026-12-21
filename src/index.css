@@ -353,6 +353,32 @@
   }
 }
 
+/* --- Scroll suave (Lenis) ------------------------------------------------
+   Reglas que la libreria necesita para no pelearse con el layout. Van en
+   `@layer base` a proposito: sueltas le ganarian a `@layer utilities` y las
+   clases del marcado dejarian de aplicar en silencio, que es el bug que ya
+   nos comimos dos veces. */
+@layer base {
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  /* Cualquier zona con scroll propio se marca con `data-lenis-prevent` y
+     conserva el suyo. */
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+}
+
 /* --- Dibujado de los esquemas de servicio --------------------------------
    El trazo se recorre con stroke-dashoffset, que es la unica forma de dibujar
    line-art. Es la excepcion declarada a "solo transform y opacity": es
