@@ -23,7 +23,10 @@ import { TechMarquee } from './components/TechMarquee';
  * degradado. El trazo es irregular a proposito: un subrayado perfectamente
  * recto se lee como borde de caja, uno con pulso se lee como hecho por alguien.
  */
-const ThreadUnderline = ({children}: {children: React.ReactNode}) => (
+const ThreadUnderline = ({
+  children,
+  enVista = false,
+}: {children: React.ReactNode; enVista?: boolean}) => (
   <span className="relative inline-block whitespace-normal text-brand-primary">
     {children}
     <svg
@@ -44,8 +47,16 @@ const ThreadUnderline = ({children}: {children: React.ReactNode}) => (
         strokeLinecap="round"
         vectorEffect="non-scaling-stroke"
         initial={{pathLength: 0}}
-        animate={{pathLength: 1}}
-        transition={{duration: 1.1, delay: 0.55, ease: EASE}}
+        {...(enVista
+          ? {
+              whileInView: {pathLength: 1},
+              viewport: {once: true, margin: '-60px'},
+              transition: {duration: 1.1, ease: EASE},
+            }
+          : {
+              animate: {pathLength: 1},
+              transition: {duration: 1.1, delay: 0.55, ease: EASE},
+            })}
       />
     </svg>
   </span>
@@ -181,7 +192,9 @@ export default function App() {
       contactSubtitle: "Let's discuss how my 8+ years of software expertise can drive your business results.",
       contactPrimary: "Send an Email",
       contactSecondary: "LinkedIn Profile",
-      ubicacion: "Based in Paraguay, working remotely.",
+      ubicacionAntes: "Based in ",
+      ubicacionLugar: "Paraguay",
+      ubicacionDespues: ", working remotely.",
       footerText: "Building digital solutions that drive business growth.",
       copyright: "© 2026 OSMAR.GIMENEZ. ALL RIGHTS RESERVED."
     },
@@ -271,7 +284,9 @@ export default function App() {
       contactSubtitle: "Hablemos de cómo mis más de 8 años de experiencia en software pueden impulsar los resultados de tu negocio.",
       contactPrimary: "Enviar un Correo",
       contactSecondary: "Perfil de LinkedIn",
-      ubicacion: "Desde Paraguay, trabajando en remoto.",
+      ubicacionAntes: "Desde ",
+      ubicacionLugar: "Paraguay",
+      ubicacionDespues: ", trabajando en remoto.",
       footerText: "Construyo soluciones tecnológicas que impulsan tu crecimiento.",
       copyright: "© 2026 OSMAR.GIMENEZ. TODOS LOS DERECHOS RESERVADOS."
     }
@@ -828,7 +843,15 @@ export default function App() {
                 gesto de plantilla que la credencial del hero, y una decia
                 "Mentalidad Resolutiva", que no dice nada. Queda el dato real
                 como una linea de texto. */}
-            <p className="pt-12 text-sm text-brand-muted">{content.ubicacion}</p>
+            <p className="pt-14 text-base text-brand-muted md:text-lg">
+              {content.ubicacionAntes}
+              <ThreadUnderline enVista>
+                <span className="font-display text-xl font-bold text-brand-primary md:text-2xl">
+                  {content.ubicacionLugar}
+                </span>
+              </ThreadUnderline>
+              {content.ubicacionDespues}
+            </p>
           </motion.div>
         </motion.section>
 
