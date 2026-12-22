@@ -12,7 +12,7 @@ Todo el criterio de animación del sitio vive en
 sección elige sus propias duraciones y curvas, el sitio se lee como varios
 objetos distintos en vez de uno.
 
-Se aplicó en la rama `landing-motion`. Ver [[las-dos-ramas]].
+Se aplicó en la rama `landing-motion`. Ver [[las-ramas]].
 
 ## Las tres reglas que ordenan todo
 

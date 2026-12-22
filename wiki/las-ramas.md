@@ -5,7 +5,7 @@ tags: [git, ramas, landing-cv, main, landing-motion, historia]
 status: vigente
 ---
 
-# Las dos ramas del sitio
+# Las ramas del sitio
 
 Este repo mantiene dos versiones vivas del sitio. No son «vieja y nueva» en el
 sentido de que una esté para borrar: son dos piezas con propósitos distintos.
@@ -93,3 +93,48 @@ Tres razones prácticas:
 
 Relacionado: [[historia-de-optimizacion-del-bundle]] cuenta cómo se redujo el
 peso en `main`, que es una de las diferencias más grandes entre ambas.
+
+
+## 2026-12-22: se fue `main`
+
+El repo ya no tiene `main`. Quedan tres ramas `landing-*` y la de producción
+es **`landing-motion`**.
+
+| Rama | Rol | Estado |
+|---|---|---|
+| `landing-motion` | Producción. Donde se trabaja. | Viva |
+| `landing-estatica` (`8b83cf9`) | Lo que era `main` antes del movimiento | Congelada |
+| `landing-cv` (`f75e9c9`) | Versión currículum, para postularse | Congelada |
+
+### Por qué «estática» y no «comercial»
+
+`landing-motion` **también** es la versión comercial: mismo contenido, mismo
+tono, los mismos servicios dichos con las palabras del cliente. Lo único que
+las distingue es el movimiento. Llamarla `landing-comercial` habría dejado dos
+ramas comerciales y ningún nombre que dijera cuál es cuál.
+
+### No se perdió nada al borrar `main`
+
+`landing-motion` salió de `main` y nunca divergió:
+
+```bash
+git log origin/landing-motion..origin/main   # vacío
+```
+
+O sea que toda la historia de `main` ya vivía dentro de `landing-motion`.
+`landing-estatica` no rescata contenido: es un **marcador con nombre** al
+último commit antes de que arrancara la coreografía, para poder volver ahí sin
+ir a buscar un SHA en el reflog.
+
+### El orden importaba
+
+Borrar `main` de una no se podía, y por dos razones distintas:
+
+1. **GitHub no deja borrar la rama por defecto.** Hay que mover el default
+   primero.
+2. **Vercel desplegaba desde `main`.** Si se borra antes de repuntar Vercel, el
+   sitio sigue sirviendo el último despliegue pero la configuración apunta a
+   una rama muerta y no puede volver a desplegar.
+
+El orden seguro fue: crear `landing-estatica` → repuntar Vercel a
+`landing-motion` → mover el default de GitHub → recién ahí borrar `main`.

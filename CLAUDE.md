@@ -41,17 +41,22 @@ Convenciones al escribir notas:
   actualizarlo con el patrón del error para no repetirlo.
 - **`docs/`** — documentación del proyecto orientada a consumo externo.
 
-## Las dos ramas
+## Las ramas
 
-El repo mantiene dos versiones vivas del sitio:
+**No hay `main`.** El repo se organiza con tres ramas `landing-*`, y la de
+producción es `landing-motion`:
 
-- **`main`** — la versión comercial. Habla del problema del cliente. Es donde
-  se trabaja.
+- **`landing-motion`** — la que está desplegada y donde se trabaja. Versión
+  comercial con la coreografía de movimiento ligada al scroll.
+- **`landing-estatica`** (`8b83cf9`) — lo que era `main` antes del movimiento,
+  **congelada**. Mismo contenido comercial, sin animación ni Lenis. Queda como
+  punto de retorno si el movimiento llegara a pesar.
 - **`landing-cv`** (`f75e9c9`) — la versión currículum, **congelada**. Habla de
-  Osmar, arranca en inglés y sirve para postularse a puestos. No se toca; si
-  hiciera falta actualizarla, sale una rama nueva desde ahí.
+  Osmar, arranca en inglés y sirve para postularse a puestos.
 
-Nada de force push en ninguna de las dos. Ver [[las-dos-ramas]].
+Las dos congeladas no se tocan; si hiciera falta actualizar una, sale una rama
+nueva desde ahí. Nada de force push en ninguna de las tres.
+Ver [[las-ramas]].
 
 ## El sitio
 

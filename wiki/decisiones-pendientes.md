@@ -94,4 +94,4 @@ Conviene mirar antes la analítica, que desde hoy está instalada. Si para
 entonces hay datos de qué sección convierte y cuánta gente llega a contacto sin
 escribir, las dos decisiones dejan de ser opinión.
 
-Relacionado: [[las-dos-ramas]]
+Relacionado: [[las-ramas]]
