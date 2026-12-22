@@ -95,16 +95,31 @@ Relacionado: [[historia-de-optimizacion-del-bundle]] cuenta cómo se redujo el
 peso en `main`, que es una de las diferencias más grandes entre ambas.
 
 
-## 2026-12-22: se fue `main`
+## 2026-12-22: el movimiento llega a producción
 
-El repo ya no tiene `main`. Quedan tres ramas `landing-*` y la de producción
-es **`landing-motion`**.
+`main` **no se borró**. Se le llevó el código de `landing-motion` encima, que
+es lo mismo que buscábamos y no requiere tocar ninguna configuración.
 
 | Rama | Rol | Estado |
 |---|---|---|
-| `landing-motion` | Producción. Donde se trabaja. | Viva |
-| `landing-estatica` (`8b83cf9`) | Lo que era `main` antes del movimiento | Congelada |
+| `main` | Producción. Donde se trabaja. | Viva |
+| `landing-motion` | Donde se construyó el movimiento | Al mismo commit que `main` |
+| `landing-estatica` (`8b83cf9`) | `main` antes del movimiento | Congelada |
 | `landing-cv` (`f75e9c9`) | Versión currículum, para postularse | Congelada |
+
+### Fue un fast-forward, no un merge
+
+`landing-motion` salió de `main` y nunca divergió, así que `main` simplemente
+**avanzó** hasta su punta: sin commit de merge, sin conflictos y sin force
+push.
+
+```bash
+git merge-base --is-ancestor origin/main origin/landing-motion   # cierto
+git checkout main && git merge --ff-only landing-motion
+```
+
+`--ff-only` no es decoración: si en algún momento las ramas hubieran
+divergido, el comando falla en vez de inventar un merge silencioso.
 
 ### Por qué «estática» y no «comercial»
 
@@ -113,28 +128,25 @@ tono, los mismos servicios dichos con las palabras del cliente. Lo único que
 las distingue es el movimiento. Llamarla `landing-comercial` habría dejado dos
 ramas comerciales y ningún nombre que dijera cuál es cuál.
 
-### No se perdió nada al borrar `main`
+`landing-estatica` tampoco rescata contenido —toda la historia de `main` ya
+vivía dentro de `landing-motion`—: es un **marcador con nombre** al último
+commit antes de que arrancara la coreografía, para poder volver ahí sin ir a
+buscar un SHA en el reflog.
 
-`landing-motion` salió de `main` y nunca divergió:
+### El riesgo que queda
 
-```bash
-git log origin/landing-motion..origin/main   # vacío
-```
+`main` y `landing-motion` apuntan hoy al mismo commit, y **se separan apenas
+alguien commitee en una sola**. Dos ramas idénticas con nombres distintos
+invitan a trabajar en la equivocada. El trabajo nuevo va en `main`;
+`landing-motion` queda como registro de dónde se construyó el movimiento.
 
-O sea que toda la historia de `main` ya vivía dentro de `landing-motion`.
-`landing-estatica` no rescata contenido: es un **marcador con nombre** al
-último commit antes de que arrancara la coreografía, para poder volver ahí sin
-ir a buscar un SHA en el reflog.
+### Lo que se evitó por el camino
 
-### El orden importaba
-
-Borrar `main` de una no se podía, y por dos razones distintas:
+El primer plan era borrar `main`, y tenía dos bloqueos que vale recordar:
 
 1. **GitHub no deja borrar la rama por defecto.** Hay que mover el default
-   primero.
-2. **Vercel desplegaba desde `main`.** Si se borra antes de repuntar Vercel, el
-   sitio sigue sirviendo el último despliegue pero la configuración apunta a
-   una rama muerta y no puede volver a desplegar.
+   primero, y para eso `gh` tiene que estar autenticado.
+2. **Vercel desplegaba desde `main`.** Borrarla antes de repuntar Vercel deja
+   el sitio sirviendo el último despliegue pero sin poder volver a desplegar.
 
-El orden seguro fue: crear `landing-estatica` → repuntar Vercel a
-`landing-motion` → mover el default de GitHub → recién ahí borrar `main`.
+Llevar el código a `main` en vez de borrarla esquiva los dos.

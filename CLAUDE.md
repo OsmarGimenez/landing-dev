@@ -43,19 +43,23 @@ Convenciones al escribir notas:
 
 ## Las ramas
 
-**No hay `main`.** El repo se organiza con tres ramas `landing-*`, y la de
-producción es `landing-motion`:
+`main` sigue siendo producción —es lo que Vercel despliega— y desde el
+2026-12-22 lleva la coreografía de movimiento:
 
-- **`landing-motion`** — la que está desplegada y donde se trabaja. Versión
-  comercial con la coreografía de movimiento ligada al scroll.
-- **`landing-estatica`** (`8b83cf9`) — lo que era `main` antes del movimiento,
-  **congelada**. Mismo contenido comercial, sin animación ni Lenis. Queda como
-  punto de retorno si el movimiento llegara a pesar.
+- **`main`** — producción. Es donde se trabaja y lo que está en vivo.
+- **`landing-motion`** — la rama donde se construyó el movimiento. Quedó en el
+  mismo commit que `main` al fusionarla.
+- **`landing-estatica`** (`8b83cf9`) — `main` antes del movimiento,
+  **congelada**. Mismo contenido comercial, sin animación ni Lenis. Es el punto
+  de retorno si el movimiento llegara a pesar.
 - **`landing-cv`** (`f75e9c9`) — la versión currículum, **congelada**. Habla de
   Osmar, arranca en inglés y sirve para postularse a puestos.
 
-Las dos congeladas no se tocan; si hiciera falta actualizar una, sale una rama
-nueva desde ahí. Nada de force push en ninguna de las tres.
+Las congeladas no se tocan; si hiciera falta actualizar una, sale una rama
+nueva desde ahí. Nada de force push en ninguna.
+
+**Cuidado con `main` y `landing-motion`:** hoy apuntan al mismo commit, pero se
+separan apenas alguien commitee en una sola. El trabajo nuevo va en `main`.
 Ver [[las-ramas]].
 
 ## El sitio
