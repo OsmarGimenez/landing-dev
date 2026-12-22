@@ -209,3 +209,30 @@ Formato por entrada:
   fondo opaco. Antes de tocar la opacidad de algo invisible, revisar con
   `elementFromPoint` qué se está pintando encima: distingue «es muy tenue» de
   «está tapado», que se arreglan de forma distinta.
+
+## 2026-12-22 — La regla anti-IA no audita el texto que ya está
+- **Qué pasó:** el `CLAUDE.md` del proyecto prohíbe las muletillas de
+  consultora por nombre («potencia», «lleva al siguiente nivel», «solución
+  integral»), y aun así el sitio tenía un h1 con «impulsan tu crecimiento» y
+  dos tarjetas enteras llamadas «Soluciones Integrales» y «Mente Estratégica».
+  La regla estaba escrita y se aplicaba solo al texto nuevo: nadie volvió a
+  pasarla por lo que ya estaba.
+- **Corrección:** al revisar una página por «se ve genérica», extraer TODO el
+  texto visible y leerlo junto, en vez de mirar la sección que señalaron.
+- **Regla derivada:** cuando un sitio tiene una sección bien escrita y otra
+  genérica, el arreglo casi nunca es inventar texto nuevo: es encontrar dónde
+  ya está dicho bien y subirlo. Acá la credencial nueva salió entera de
+  «Sobre mí». Ver [[las-dos-voces]].
+
+## 2026-12-22 — Un elemento que no agrega información es relleno, aunque sea verdad
+- **Qué pasó:** la credencial del hero decía «Osmar Giménez, desarrollador de
+  software». Es cierto, está bien escrito y no tiene muletillas. Pero el nav
+  ya dice OSMAR.GIMENEZ y el h1 ya dice «Construyo…», así que no agregaba
+  nada: ocupaba ese lugar porque las plantillas tienen un lugar ahí. Eso es
+  exactamente lo que se percibe como «hecho con IA».
+- **Corrección:** la prueba de las dos pulgadas — si tapo este elemento, ¿el
+  visitante pierde algo? Si no, la mejor versión es que no esté.
+- **Regla derivada:** «es verdad y está bien escrito» no alcanza para que algo
+  merezca estar en pantalla. Un dato que ya está dos pulgadas más arriba es
+  relleno. Lo mismo con siete tarjetas del mismo peso: si ninguna pesa más,
+  no es un menú, es un problema de decisión.
