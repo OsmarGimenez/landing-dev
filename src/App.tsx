@@ -96,8 +96,6 @@ export default function App() {
 
   const t = {
     en: {
-      badge: "You work with me, not an agency",
-      heroLocation: "Based in Paraguay",
       headline: "I build digital solutions that drive business growth.",
       subtitle: "From high-performance landing pages to complex backend architectures, I handle the entire process so you can focus on your business.",
       cta: "Start a Project",
@@ -183,14 +181,11 @@ export default function App() {
       contactSubtitle: "Let's discuss how my 8+ years of software expertise can drive your business results.",
       contactPrimary: "Send an Email",
       contactSecondary: "LinkedIn Profile",
-      badge1: "Paraguay (Remote Available)",
-      badge2: "Problem Solver Mindset",
+      ubicacion: "Based in Paraguay, working remotely.",
       footerText: "Building digital solutions that drive business growth.",
       copyright: "© 2026 OSMAR.GIMENEZ. ALL RIGHTS RESERVED."
     },
     es: {
-      badge: "Trabajás conmigo, no con una agencia",
-      heroLocation: "Desde Paraguay",
       headline: "Construyo soluciones tecnológicas que impulsan tu crecimiento",
       subtitle: "Desde landing pages de alto rendimiento hasta arquitecturas backend complejas, gestiono todo el proceso para que puedas enfocarte en tu negocio",
       cta: "Iniciar Proyecto",
@@ -276,8 +271,7 @@ export default function App() {
       contactSubtitle: "Hablemos de cómo mis más de 8 años de experiencia en software pueden impulsar los resultados de tu negocio.",
       contactPrimary: "Enviar un Correo",
       contactSecondary: "Perfil de LinkedIn",
-      badge1: "Paraguay (Disponible en Remoto)",
-      badge2: "Mentalidad Resolutiva",
+      ubicacion: "Desde Paraguay, trabajando en remoto.",
       footerText: "Construyo soluciones tecnológicas que impulsan tu crecimiento.",
       copyright: "© 2026 OSMAR.GIMENEZ. TODOS LOS DERECHOS RESERVADOS."
     }
@@ -445,24 +439,6 @@ export default function App() {
                 animate="visible"
                 className="flex flex-col items-start text-left"
               >
-                {/* Una linea, no dos pildoras. El par de chips redondeados con
-                    punto que late y `uppercase tracking-widest` es la firma
-                    visual del landing generado; esto se lee como cabecera de
-                    publicacion, que es lo contrario.
-
-                    Es decoracion: aparece sin desplazarse. */}
-                <motion.div
-                  variants={hero.credencial}
-                  className="mb-8 flex items-center gap-3 text-sm text-brand-muted"
-                >
-                  <NandutiSun seed={1} className="h-5 w-5 shrink-0 text-brand-primary" />
-                  <span>{content.badge}</span>
-                  <span aria-hidden="true" className="hidden h-px w-6 bg-brand-border sm:block" />
-                  <span className="hidden items-center gap-1.5 text-brand-secondary sm:inline-flex">
-                    <ICONS.MapPin size={14} />
-                    {content.heroLocation}
-                  </span>
-                </motion.div>
                 {/* Sin degradado en el texto: es otro tic del landing generado, y
                     ademas baja el contraste justo en la linea mas importante. La
                     frase clave se marca con un hilo tejido debajo. */}
@@ -848,14 +824,11 @@ export default function App() {
               </MagneticButton>
             </div>
 
-            <div className="flex flex-wrap justify-center gap-8 pt-12">
-              <div className="flex items-center gap-3 px-5 py-2.5 bg-brand-card border border-brand-border rounded-full text-sm font-medium text-brand-muted text-balance">
-                <ICONS.MapPin size={18} className="text-brand-primary" /> {content.badge1}
-              </div>
-              <div className="flex items-center gap-3 px-5 py-2.5 bg-brand-card border border-brand-border rounded-full text-sm font-medium text-brand-muted text-balance">
-                <ICONS.ShieldCheck size={18} className="text-brand-secondary" /> {content.badge2}
-              </div>
-            </div>
+            {/* Era un par de pildoras `rounded-full` con icono: el mismo
+                gesto de plantilla que la credencial del hero, y una decia
+                "Mentalidad Resolutiva", que no dice nada. Queda el dato real
+                como una linea de texto. */}
+            <p className="pt-12 text-sm text-brand-muted">{content.ubicacion}</p>
           </motion.div>
         </motion.section>
 

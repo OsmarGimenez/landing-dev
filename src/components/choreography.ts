@@ -52,7 +52,6 @@ export const hijo = (distancia = 32, duracion = 0.6): Variants => ({
  *
  * `grupo` reparte los retrasos por orden de marcado, y eso solo sirve cuando
  * el orden visual coincide con el de importancia. En el hero no coincide: la
- * credencial va arriba en el marcado pero es decoración, y el titular va
  * debajo pero es el protagonista —y además es el elemento LCP, así que
  * retrasarlo castiga la métrica—. Con `beat` el orden lo decide la jerarquía.
  */
@@ -88,13 +87,6 @@ export const decoracion: Variants = {
  */
 export const heroEn = (reducido: boolean | null) => ({
   titular: beat(0, 44, 0.7),
-  credencial: {
-    oculto: {opacity: 0},
-    visible: {
-      opacity: 1,
-      transition: {duration: 0.4, delay: reducido ? 0 : 0.08, ease: EASE},
-    },
-  } satisfies Variants,
   bajada: beat(reducido ? 0 : 0.15, 28, 0.6),
   acciones: beat(reducido ? 0 : 0.21, 20, 0.6),
 });
