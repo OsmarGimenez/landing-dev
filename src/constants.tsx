@@ -107,14 +107,6 @@ export const WHY_ME = [
   {
     title: "Delivered Projects",
     icon: "Rocket",
-  },
-  {
-    title: "Full-Stack Versatility",
-    icon: "Layers",
-  },
-  {
-    title: "Strategic Problem Solver",
-    icon: "Brain",
   }
 ];
 
@@ -211,6 +203,20 @@ export type WhatsappOrigen = keyof (typeof MENSAJES)['es'];
 export const whatsappUrl = (origen: WhatsappOrigen, lang: 'es' | 'en' = 'es') =>
   WHATSAPP_NUMBER
     ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(MENSAJES[lang][origen])}`
+    : "";
+
+/**
+ * El titular de cada tarjeta YA es el problema dicho por el cliente
+ * ("Mi sistema va lento"), asi que el mensaje se escribe solo y llega con el
+ * tema puesto. Sirve de paso para saber que problema trae la gente.
+ */
+export const whatsappServicio = (problema: string, lang: 'es' | 'en' = 'es') =>
+  WHATSAPP_NUMBER
+    ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+        lang === 'es'
+          ? `Hola Osmar, te escribo por lo de ${problema}.`
+          : `Hi Osmar, I'm writing about ${problema}.`,
+      )}`
     : "";
 
 /** Solo para saber si hay que renderizar los botones. */

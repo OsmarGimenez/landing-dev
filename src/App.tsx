@@ -1,7 +1,7 @@
 import { MotionConfig, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import React, { useState, useEffect, useRef } from 'react';
 import cvFile from './CV-Osmar-Gimenez.pdf';
-import { ICONS, SERVICES, PROCESS, WHY_ME, CONTACT_INFO, WHATSAPP_ACTIVO, whatsappUrl } from './constants';
+import { ICONS, SERVICES, PROCESS, WHY_ME, CONTACT_INFO, WHATSAPP_ACTIVO, whatsappUrl, whatsappServicio } from './constants';
 import {
   SpotlightCard,
   MagneticButton,
@@ -96,7 +96,7 @@ export default function App() {
 
   const t = {
     en: {
-      badge: "Osmar Gimenez, software developer",
+      badge: "You work with me, not an agency",
       heroLocation: "Based in Paraguay",
       headline: "I build digital solutions that drive business growth.",
       subtitle: "From high-performance landing pages to complex backend architectures, I handle the entire process so you can focus on your business.",
@@ -160,6 +160,7 @@ export default function App() {
           description: "Every week you see real progress. No waiting months in the dark wondering how it's going."
         }
       ],
+      serviceCta: "Ask me about this",
       whyMeTitle: "Why choose my work?",
       whyMeSubtitle: "I don't just write code; I build the engine that drives your business forward.",
       whyMeList: [
@@ -170,14 +171,6 @@ export default function App() {
         {
           title: "+25 Successful Launches",
           description: "From small tools to large-scale systems, I deliver high-performance solutions that matter."
-        },
-        {
-          title: "End-to-End Solutions",
-          description: "I manage the entire lifecycle: from pixel-perfect UI to complex backend logic and server management."
-        },
-        {
-          title: "Business-First Mindset",
-          description: "I focus on finding the most efficient technical path to achieve your specific commercial goals."
         }
       ],
       aboutTitle: "Who you'd be working with",
@@ -196,7 +189,7 @@ export default function App() {
       copyright: "© 2026 OSMAR.GIMENEZ. ALL RIGHTS RESERVED."
     },
     es: {
-      badge: "Osmar Giménez, desarrollador de software",
+      badge: "Trabajás conmigo, no con una agencia",
       heroLocation: "Desde Paraguay",
       headline: "Construyo soluciones tecnológicas que impulsan tu crecimiento",
       subtitle: "Desde landing pages de alto rendimiento hasta arquitecturas backend complejas, gestiono todo el proceso para que puedas enfocarte en tu negocio",
@@ -260,6 +253,7 @@ export default function App() {
           description: "Cada semana ves avances reales. Nada de esperar meses a ciegas preguntándote cómo viene."
         }
       ],
+      serviceCta: "Consultame por esto",
       whyMeTitle: "¿Por qué elegir mi trabajo?",
       whyMeSubtitle: "No solo escribo código; construyo el motor que impulsa el crecimiento de tu negocio.",
       whyMeList: [
@@ -270,14 +264,6 @@ export default function App() {
         {
           title: "+25 Lanzamientos Exitosos",
           description: "Desde herramientas pequeñas hasta sistemas a gran escala, entrego soluciones de alto rendimiento que generan impacto."
-        },
-        {
-          title: "Soluciones Integrales",
-          description: "Gestiono todo el ciclo de vida: desde interfaces impecables hasta lógica de backend compleja y administración de servidores."
-        },
-        {
-          title: "Mente Estratégica",
-          description: "Me enfoco en encontrar el camino técnico más eficiente para alcanzar tus objetivos comerciales específicos."
         }
       ],
       aboutTitle: "Con quién vas a trabajar",
@@ -590,30 +576,41 @@ export default function App() {
                   violet: 'hover:border-violet-500/30 hover:shadow-[0_0_20px_-5px_rgba(221,214,254,0.1)] dark:hover:shadow-[0_0_35px_-5px_rgba(139,92,246,0.4)] [--glow-color:rgba(221,214,254,0.1)] dark:[--glow-color:rgba(139,92,246,0.4)] [--border-glow-color:rgba(221,214,254,0.3)] dark:[--border-glow-color:rgba(139,92,246,0.6)] [--glow-blend:soft-light] dark:[--glow-blend:normal]',
                 };
 
+                const destacada = idx === 0 || idx === SERVICES.length - 1;
+                const tramo = idx === 0
+                  ? 'md:col-span-2 lg:col-span-2'
+                  : destacada ? 'lg:col-span-2' : '';
+
                 return (
                   <motion.div
                     key={service.title}
                     variants={hijo(38)}
                     whileHover={{ scale: 1.02 }}
                     transition={{ duration: 0.3, ease: "easeInOut" }}
-                    className="h-full"
+                    className={`h-full ${tramo}`}
                   >
                     <SpotlightCard className={`p-0 group overflow-hidden transition-all duration-300 ${glowStyles[service.color || 'cyan']}`}>
-                      <div className="flex flex-col h-full">
+                      <div className={`flex h-full flex-col ${destacada ? 'lg:flex-row' : ''}`}>
                         {/* El esquema representa el entregable del servicio. El
                             sol de ñandutí que habia antes era identico en las
                             siete tarjetas y no decia nada de lo que se vende. */}
-                        <div className="relative h-48 overflow-hidden border-b border-brand-border flex items-center justify-center">
+                        <div className={`relative flex h-48 items-center justify-center overflow-hidden border-b border-brand-border ${
+                          destacada ? 'lg:h-auto lg:w-2/5 lg:shrink-0 lg:border-b-0 lg:border-r' : ''
+                        }`}>
                           <ServiceDiagram
                             kind={service.diagram}
-                            className="h-40 w-40 text-brand-primary opacity-55 transition-all duration-500 ease-out group-hover:opacity-90 group-hover:scale-[1.06]"
+                            className={`text-brand-primary opacity-55 transition-all duration-500 ease-out group-hover:opacity-90 group-hover:scale-[1.06] ${
+                              destacada ? 'h-40 w-40 lg:h-56 lg:w-56' : 'h-40 w-40'
+                            }`}
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-brand-bg/80 to-transparent pointer-events-none" />
+                          <div className={`pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-bg/80 to-transparent ${
+                            destacada ? 'lg:bg-gradient-to-r' : ''
+                          }`} />
                           <div className="absolute bottom-4 left-6 w-12 h-12 rounded-xl bg-brand-primary/20 backdrop-blur-md border border-brand-border flex items-center justify-center text-brand-primary group-hover:scale-110 transition-transform duration-500">
                             <Icon size={24} />
                           </div>
                         </div>
-                        <div className="p-8 flex flex-col flex-grow">
+                        <div className={`flex flex-grow flex-col p-8 ${destacada ? 'lg:justify-center' : ''}`}>
                           {/* El entregable queda como etiqueta y el titular es el
                               problema dicho por el cliente, no la categoria tecnica. */}
                           <span className="text-[10px] font-bold uppercase tracking-widest text-brand-primary mb-3">
@@ -625,6 +622,23 @@ export default function App() {
                           <p className="text-brand-muted text-base leading-relaxed text-balance">
                             {serviceContent.description}
                           </p>
+                          {WHATSAPP_ACTIVO && (
+                            <a
+                              href={whatsappServicio(serviceContent.problem, lang)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`${content.serviceCta}: ${serviceContent.problem}`}
+                              className="mt-4 inline-flex min-h-11 items-center gap-2 self-start rounded-lg text-sm font-semibold text-brand-primary transition-colors hover:text-brand-secondary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-primary"
+                            >
+                              <ICONS.MessageCircle size={16} aria-hidden="true" />
+                              {content.serviceCta}
+                              <ICONS.ArrowRight
+                                size={14}
+                                aria-hidden="true"
+                                className="transition-transform duration-300 group-hover:translate-x-1"
+                              />
+                            </a>
+                          )}
                         </div>
                       </div>
                     </SpotlightCard>
