@@ -221,8 +221,9 @@ Formato por entrada:
   texto visible y leerlo junto, en vez de mirar la sección que señalaron.
 - **Regla derivada:** cuando un sitio tiene una sección bien escrita y otra
   genérica, el arreglo casi nunca es inventar texto nuevo: es encontrar dónde
-  ya está dicho bien y subirlo. Acá la credencial nueva salió entera de
-  «Sobre mí». Ver [[las-dos-voces]].
+  ya está dicho bien y subirlo. **Pero ojo**: eso sirve cuando el problema es
+  el texto. Acá no lo era — ver la lección de más abajo sobre el elemento.
+  Ver [[las-dos-voces]].
 
 ## 2026-12-22 — Un elemento que no agrega información es relleno, aunque sea verdad
 - **Qué pasó:** la credencial del hero decía «Osmar Giménez, desarrollador de
@@ -236,3 +237,25 @@ Formato por entrada:
   merezca estar en pantalla. Un dato que ya está dos pulgadas más arriba es
   relleno. Lo mismo con siete tarjetas del mismo peso: si ninguna pesa más,
   no es un menú, es un problema de decisión.
+
+## 2026-12-22 — Cuando dicen «esto se ve genérico», preguntar si el elemento debe existir
+- **Qué pasó:** Osmar señaló la credencial del hero. Entendí «el texto es
+  genérico», le pregunté qué ángulo quería y reescribí la línea con palabras
+  suyas. Volvió a decir que era genérica, aclarando: **«me refiero al elemento
+  en sí»**. La pastilla sobre el h1 —ícono, texto, separador, chip de
+  ubicación— es la firma de las plantillas generadas, diga lo que diga adentro.
+  Peor: el comentario que yo mismo había dejado en ese bloque decía «Una línea,
+  no dos píldoras», o sea que una sesión antes ya había intentado arreglarlo
+  cambiándole la forma. Dos intentos de arreglar el contenido de un espacio
+  cuyo problema era existir.
+- **Corrección:** antes de preguntar *qué poner*, probar *sacarlo* y mirar. Son
+  treinta segundos y contestan la pregunta de verdad.
+- **Regla derivada:** «se ve genérico» puede apuntar al texto o al componente,
+  y son arreglos opuestos. Si al reescribir el texto sigue sonando igual, el
+  problema era el componente. Patrones que son la firma en sí, independientes
+  de su contenido: la pastilla sobre el titular, el par de chips con ícono
+  antes del CTA, la grilla de tres tarjetas iguales, el punto que late.
+- **Señal de alarma para mí:** cuando convierto una pregunta de «¿esto debería
+  estar?» en una de «¿qué escribimos acá?», estoy asumiendo la respuesta sin
+  haberla probado. Lo mismo que con el volumen del movimiento: verifiqué todo
+  menos lo único que importaba.

@@ -57,18 +57,35 @@ de Paraguay frente al perfil anónimo de marketplace.
 La prueba: *si tapo esta línea, ¿el visitante pierde algo?* Si la respuesta es
 no, la mejor versión de esa línea es que no esté.
 
-## El arreglo no fue escribir mejor, fue mover
+## Corrección: el problema era el elemento, no el texto
 
-La credencial nueva **no es texto inventado**. Es la frase que «Sobre mí» ya
-declaraba, subida a donde se lee primero:
+Lo anterior es cierto y **no era lo que Osmar estaba señalando**. Cuando dijo
+que esa parte olía a IA, yo entendí «el texto es genérico» y le pregunté qué
+ángulo quería. Reescribí la línea con sus propias palabras y volvió a decir:
 
-```
-antes:  Osmar Giménez, desarrollador de software
-ahora:  Trabajás conmigo, no con una agencia
-```
+> «es super genérico de páginas generadas con IA»
 
-Cuando una página tiene una voz buena en algún lado, el arreglo casi nunca es
-inventar texto nuevo: es encontrar dónde ya está dicho bien y subirlo.
+Y tenía razón. **La pastilla sobre el h1 es el gesto de plantilla, diga lo que
+diga adentro.** Ícono + texto + separador + chip de ubicación, justo encima del
+titular: eso es la firma de `v0`, de Lovable y de cada plantilla de Framer. El
+contenido no la rescata.
+
+Lo que termina de probarlo está en el propio código. El comentario que
+acompañaba ese bloque decía:
+
+> *«Una línea, no dos píldoras.»*
+
+O sea que en una sesión anterior yo ya había intentado quitarle el aire de
+plantilla **cambiándole la forma**. Y después le cambié **el texto**. Dos
+intentos de arreglar el contenido de un espacio cuyo problema era existir.
+
+El arreglo fue borrarlo. El hero arranca por el titular, como hacen las tres
+referencias que miramos (harryjatkins, displace.agency, interfere).
+
+Y estaba duplicado: la sección de contacto tenía dos píldoras `rounded-full`
+con ícono, y una decía «Mentalidad Resolutiva» —el mismo relleno que ya
+habíamos sacado de «¿Por qué elegir mi trabajo?»—. El dato real que tenía la
+otra quedó, pero como línea de texto.
 
 ## Lo estructural que apareció de paso
 
